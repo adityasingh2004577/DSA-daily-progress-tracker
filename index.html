@@ -1,0 +1,266 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>DSA Progress Tracker</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Poppins',sans-serif;
+}
+
+body{
+  min-height:100vh;
+  background:linear-gradient(135deg,#667eea,#764ba2);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:20px;
+  color:#fff;
+}
+
+.app{
+  width:100%;
+  max-width:1000px;
+  background:rgba(255,255,255,0.12);
+  backdrop-filter:blur(10px);
+  border-radius:20px;
+  padding:25px;
+  box-shadow:0 20px 40px rgba(0,0,0,0.3);
+}
+
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+}
+
+header h1{
+  font-size:28px;
+}
+
+header img{
+  width:180px;
+}
+
+/* INPUT SECTION */
+.form{
+  margin-top:20px;
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
+.form input, .form select{
+  padding:10px;
+  border-radius:10px;
+  border:none;
+  outline:none;
+  flex:1;
+}
+
+.form button{
+  padding:10px 18px;
+  border:none;
+  border-radius:12px;
+  background:linear-gradient(135deg,#00f2fe,#4facfe);
+  font-weight:600;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+.form button:hover{
+  transform:translateY(-2px);
+}
+
+/* FILTERS */
+.filters{
+  margin-top:20px;
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
+.filters button{
+  padding:8px 14px;
+  border-radius:20px;
+  border:none;
+  background:rgba(255,255,255,0.2);
+  color:#fff;
+  cursor:pointer;
+  transition:0.3s;
+}
+
+.filters button:hover{
+  background:#00f2fe;
+  color:#000;
+}
+
+/* PROGRESS */
+.progress-box{
+  margin:20px 0;
+}
+
+.progress-bar{
+  width:100%;
+  height:12px;
+  background:rgba(255,255,255,0.2);
+  border-radius:10px;
+  overflow:hidden;
+}
+
+.progress{
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg,#00f2fe,#4facfe);
+  transition:0.8s;
+}
+
+.percent{
+  margin-top:8px;
+  text-align:center;
+  font-size:18px;
+}
+
+/* QUESTIONS */
+.list{
+  margin-top:20px;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+  gap:15px;
+}
+
+.card{
+  background:rgba(255,255,255,0.15);
+  padding:15px;
+  border-radius:15px;
+  animation:fadeIn 0.6s ease;
+}
+
+@keyframes fadeIn{
+  from{opacity:0; transform:translateY(20px);}
+  to{opacity:1; transform:translateY(0);}
+}
+
+.card h3{
+  font-size:16px;
+  margin-bottom:8px;
+}
+
+.tag{
+  display:inline-block;
+  padding:4px 10px;
+  border-radius:12px;
+  font-size:12px;
+  font-weight:600;
+}
+
+.easy{background:#4caf50;}
+.medium{background:#ff9800;}
+.hard{background:#f44336;}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<header>
+  <h1>🚀 DSA Progress Tracker</h1>
+  <img src="https://cdn-icons-png.flaticon.com/512/4727/4727496.png">
+</header>
+
+<!-- ADD QUESTION -->
+<div class="form">
+  <input type="text" id="qname" placeholder="Question name">
+  <select id="level">
+    <option value="easy">Easy</option>
+    <option value="medium">Medium</option>
+    <option value="hard">Hard</option>
+  </select>
+  <button onclick="addQuestion()">Add</button>
+</div>
+
+<!-- FILTERS -->
+<div class="filters">
+  <button onclick="filterQ('all')">All</button>
+  <button onclick="filterQ('easy')">Easy</button>
+  <button onclick="filterQ('medium')">Medium</button>
+  <button onclick="filterQ('hard')">Hard</button>
+</div>
+
+<!-- PROGRESS -->
+<div class="progress-box">
+  <div class="progress-bar">
+    <div class="progress" id="progress"></div>
+  </div>
+  <div class="percent" id="percent">0%</div>
+</div>
+
+<!-- QUESTIONS LIST -->
+<div class="list" id="list"></div>
+
+</div>
+
+<script>
+let questions = JSON.parse(localStorage.getItem("questions")) || [];
+let currentFilter = "all";
+
+function addQuestion(){
+  const name = qname.value.trim();
+  const level = levelSelect.value;
+
+  if(!name) return;
+
+  questions.push({name, level});
+  localStorage.setItem("questions", JSON.stringify(questions));
+  qname.value="";
+  render();
+}
+
+const levelSelect = document.getElementById("level");
+
+function filterQ(type){
+  currentFilter = type;
+  render();
+}
+
+function render(){
+  list.innerHTML="";
+  let filtered = currentFilter==="all"
+    ? questions
+    : questions.filter(q=>q.level===currentFilter);
+
+  filtered.forEach(q=>{
+    list.innerHTML += `
+      <div class="card">
+        <h3>${q.name}</h3>
+        <span class="tag ${q.level}">${q.level.toUpperCase()}</span>
+      </div>`;
+  });
+
+  updateProgress();
+}
+
+function updateProgress(){
+  const total = questions.length;
+  if(total===0){
+    progress.style.width="0%";
+    percent.textContent="0%";
+    return;
+  }
+  const percentVal = Math.round((total/300)*100); // target 300
+  progress.style.width = percentVal+"%";
+  percent.textContent = percentVal+"% Completed";
+}
+
+render();
+</script>
+
+</body>
+</html>
